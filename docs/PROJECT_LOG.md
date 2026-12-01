@@ -498,3 +498,10 @@ pm run android:build BUILD SUCCESSFUL; APK installed on Motorola ZY326J2PQX; spl
 - **Files Changed:** `src/components/tv-loader.tsx`, `.opencode/MEMORY.md`, `docs/PROJECT_LOG.md`.
 - **Verification:** `npm run build` passed with all 18 routes; focused ESLint clean; `npm run cf:deploy` deployed Worker version `eaa1ca5a-66e4-4e03-a21f-e8eda43dace8`; live `/`, `/login`, `/collection`, `/contact`, and `/signup` return 200; the deployed splash chunk contains no `usePathname` or pathname dependency.
 - **Known Issues:** The Android APK must be rebuilt to bundle this change; the existing installed APK still replays the splash on route changes.
+
+## 2026-11-30
+- **Goal:** Bundle the initial-load-only splash behavior into the Android APK.
+- **Architectural Decisions & Why:** Rebuilt the debug APK with the existing repaired `scripts/build-android.mjs` workflow after the `TVLoader` change. No additional code changes were needed.
+- **Files Changed:** `android/app/build/outputs/apk/debug/app-debug.apk` (rebuilt; ignored by Git); `docs/PROJECT_LOG.md`.
+- **Verification:** `npm run android:build` finished with BUILD SUCCESSFUL; APK size 73,808,740 bytes; the bundled splash chunk contains no `usePathname`; server route sources and `next.config.ts` were restored automatically.
+- **Known Issues:** Debug/unsigned APK only; production distribution still requires signing.
