@@ -19,6 +19,7 @@
 - **Artwork/splash:** User artwork drives app icons and splash screens. `scripts/update-app-images.ps1` regenerates them; `TVLoader` runs the 3.2-second web splash and hides the native splash with `fadeOutDuration`.
 - **Website category deployment:** Worker version `41c57989-c9fd-42ae-a132-85b218a490d2` updated only the existing client asset, preserving all live server routes. Live form verification shows Comics, Coins, Cards, Funko, and Trading Cards.
 - **Android category build:** Debug APK rebuilt at `android/app/build/outputs/apk/debug/app-debug.apk`; bundled JS contains Trading Cards.
+- **GitHub backup (2026-11-30):** Source and native assets backed up to public repo `https://github.com/eyeamfresh/retroinventory` on `main`. Secrets, local databases, dependencies, OpenNext/Next build output, Android generated assets, APKs, and possible signing material are excluded. One historical admin password in `docs/PROJECT_LOG.md` was redacted before the initial push.
 
 ## Standing Preferences & Rules
 - [HIGH] Read this file before planning/editing; append confirmed decisions after features; keep it concise and factual.

@@ -477,3 +477,10 @@ pm run android:build BUILD SUCCESSFUL; APK installed on Motorola ZY326J2PQX; spl
 - **Files Changed:** `src/app/(auth)/{login,signup,verify}/**`, `src/app/(app)/users/actions.ts`, `src/app/contact/actions.ts`, `.opencode/MEMORY.md`, `docs/PROJECT_LOG.md`.
 - **Verification:** `npm run build` and `npm run cf:build` both pass with all 18 routes; focused ESLint has 0 errors (2 existing image-optimization warnings).
 - **Known Issues:** Production email secrets remain unconfigured. No deployment was performed; the live worker remains unchanged.
+
+## 2026-11-30
+- **Goal:** Back up the complete RadStash source project to GitHub at `eyeamfresh/retroinventory`.
+- **Architectural Decisions & Why:** Initialized a new `main` branch and pushed the website, restored routes, Android native project, docs, scripts, and image/audio assets. Excluded secrets, local D1/sqlite data, dependencies, generated Next/OpenNext output, Android synced static assets, build outputs, APK/AAB packages, and possible signing material. Redacted one historical admin password from the log before pushing because the destination repo is public.
+- **Files Changed:** `.gitignore` (expanded), `docs/PROJECT_LOG.md` (credential redaction + this entry), `.opencode/MEMORY.md`; initial backup commit `968782b`.
+- **Verification:** `git push -u origin main` succeeded to `https://github.com/eyeamfresh/retroinventory.git`; credential scan returned no live secrets.
+- **Known Issues:** The repository is public; continue excluding environment files, databases, generated assets, and signing material in future commits.
