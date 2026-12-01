@@ -3,7 +3,7 @@
 ## Conflicts / Notes
 - **Resolved:** Autonomous execution wins for coding work. “Show list for approval” applies only to standalone memory-extraction requests, not implementation tasks.
 - **Resolved:** Canonical memory file is `.opencode/MEMORY.md`; generic templates mentioning root `MEMORY.md` do not change that location.
-- **Open:** `README.md` duplicates `AGENTS.md`; cleanup is optional, not urgent.
+- **Resolved:** `README.md` is now a concise product overview covering app capabilities and retro inspiration; it no longer duplicates `AGENTS.md`.
 
 ## Decisions Made
 - **Product:** RetroVault was renamed **RadStash**, a physical-collectibles catalog. Core records include category, photos, quantity, condition, dates, prices/value, currency, location, favorite, barcode, and notes.
@@ -20,6 +20,7 @@
 - **Website category deployment:** Worker version `41c57989-c9fd-42ae-a132-85b218a490d2` updated only the existing client asset, preserving all live server routes. Live form verification shows Comics, Coins, Cards, Funko, and Trading Cards.
 - **Android category build:** Debug APK rebuilt at `android/app/build/outputs/apk/debug/app-debug.apk`; bundled JS contains Trading Cards.
 - **GitHub backup (2026-11-30):** Source and native assets backed up to public repo `https://github.com/eyeamfresh/retroinventory` on `main`. Secrets, local databases, dependencies, OpenNext/Next build output, Android generated assets, APKs, and possible signing material are excluded. One historical admin password in `docs/PROJECT_LOG.md` was redacted before the initial push.
+- **GitHub Releases (2026-11-30):** `.github/workflows/android-build.yml` builds and attaches the Android debug APK for `v*` tags or manual `workflow_dispatch` runs. CI uses Node 22, Java 21, the Android SDK, the static-export config, and `softprops/action-gh-release@v2`.
 
 ## Standing Preferences & Rules
 - [HIGH] Read this file before planning/editing; append confirmed decisions after features; keep it concise and factual.
