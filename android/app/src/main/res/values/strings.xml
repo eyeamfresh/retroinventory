@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">RadStash</string>
+    <string name="title_activity_main">RadStash</string>
+    <string name="package_name">com.radstash.app</string>
+    <string name="custom_url_scheme">com.radstash.app</string>
+</resources>

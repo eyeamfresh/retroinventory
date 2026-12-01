@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
+  <rect width="192" height="192" fill="#050208"/>
+  <rect width="88" height="88" fill="#efff00"/>
+  <rect x="96" width="96" height="88" fill="#54c6df"/>
+  <rect y="96" width="88" height="96" fill="#c42a91"/>
+  <rect x="96" y="96" width="96" height="96" fill="#fffaff"/>
+  <g font-family="'Trebuchet MS', 'Arial Rounded MT Bold', Arial, sans-serif" font-size="66" font-weight="400" text-anchor="middle" dominant-baseline="central">
+    <text x="44" y="45" fill="#55d5e5">R</text>
+    <text x="144" y="45" fill="#ffffff">A</text>
+    <text x="144" y="145" fill="#c42a91">D</text>
+  </g>
+  <g fill="none" stroke="#050208" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M31 137v-11c0-10 6-17 14-17s14 7 14 17v11"/>
+    <rect x="23" y="137" width="44" height="38" rx="3"/>
+    <circle cx="45" cy="151" r="3.5"/>
+    <path d="M45 154.5v8"/>
+  </g>
+</svg>

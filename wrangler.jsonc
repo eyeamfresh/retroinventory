@@ -1,0 +1,41 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "collectibles",
+  "main": ".open-next/worker.js",
+  // OpenNext/Wrangler's esbuild keep-names helper leaks into the inline
+  // next-themes script and causes `__name is not defined` in the browser.
+  // See: https://opennext.js.org/cloudflare/howtos/keep_names
+  "keep_names": false,
+  "compatibility_date": "2025-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "collectibles",
+      "database_id": "d47d16e3-0021-42b8-b8d4-55877429f954"
+    }
+  ],
+  // Custom domain: Cloudflare creates the DNS record + certificate for this
+  // hostname on deploy. The old FreshStock site keeps its own worker and
+  // route (fresh.stock.eyeamfresh.blog) and is not touched.
+  "routes": [
+    {
+      "pattern": "fresh.collections.eyeamfresh.blog",
+      "custom_domain": true
+    },
+    {
+      "pattern": "radstash.eyeamfresh.blog",
+      "custom_domain": true
+    }
+  ],
+  "vars": {
+    "APP_URL": "https://fresh.collections.eyeamfresh.blog"
+  },
+  "observability": {
+    "enabled": true
+  }
+}
