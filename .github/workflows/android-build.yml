@@ -1,0 +1,72 @@
+name: Build Android release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (for example: v0.1.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  android-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android/android-actions/setup-android@v3
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Use the static-export configuration
+        run: cp next-static.config.ts next.config.ts
+
+      - name: Exclude server-only routes from the static app
+        run: |
+          mkdir -p backups/ci
+          mv src/app/api backups/ci/api
+          mv 'src/app/(auth)' backups/ci/auth
+          mv 'src/app/(app)/users' backups/ci/users
+          mv src/app/contact backups/ci/contact
+
+      - name: Build the static web app
+        run: npx next build
+
+      - name: Sync Capacitor Android
+        run: npx cap sync android
+
+      - name: Build the debug APK
+        run: |
+          chmod +x android/gradlew
+          cd android
+          ./gradlew assembleDebug
+
+      - name: Publish the GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag || github.ref_name }}
+          name: ${{ inputs.tag || github.ref_name }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: android/app/build/outputs/apk/debug/app-debug.apk
