@@ -484,3 +484,10 @@ pm run android:build BUILD SUCCESSFUL; APK installed on Motorola ZY326J2PQX; spl
 - **Files Changed:** `.gitignore` (expanded), `docs/PROJECT_LOG.md` (credential redaction + this entry), `.opencode/MEMORY.md`; initial backup commit `968782b`.
 - **Verification:** `git push -u origin main` succeeded to `https://github.com/eyeamfresh/retroinventory.git`; credential scan returned no live secrets.
 - **Known Issues:** The repository is public; continue excluding environment files, databases, generated assets, and signing material in future commits.
+
+## 2026-11-30
+- **Goal:** Replace the GitHub README with a product-focused overview and add an easy Android release workflow.
+- **Architectural Decisions & Why:** README now covers only what RadStash does and its Saturday-morning-cartoon/Memphis/VHS/dial-up inspiration. Added `.github/workflows/android-build.yml` for `v*` tags and manual runs: Node 22, Java 21, the Android SDK, static export, Capacitor sync, debug APK build, and automatic GitHub Release creation with generated notes.
+- **Files Changed:** `README.md`, `.github/workflows/android-build.yml` (new), `.opencode/MEMORY.md`, `docs/PROJECT_LOG.md`.
+- **Verification:** `npx prettier --check README.md .github/workflows/android-build.yml` passed; `git diff --check` passed.
+- **Known Issues:** Workflow publishes a debug APK, not a production-signed release. Signing can be added later with protected GitHub secrets.
