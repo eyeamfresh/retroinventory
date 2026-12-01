@@ -1,7 +1,6 @@
 "use client"
 
 import * as React from "react"
-import { usePathname } from "next/navigation"
 import { useEffect, useState } from "react"
 
 /** Matches the progress-bar animation duration exactly. */
@@ -67,8 +66,9 @@ const SPLASH_CSS = `
 `
 
 /**
- * Initial load / route-change splash: teal radial backdrop, pulsing app
- * emblem, and a progress bar.
+ * Initial-load splash: teal radial backdrop, pulsing app emblem, and a
+ * progress bar. Runs once on first mount only — route changes no longer
+ * replay the transition animation.
  *
  * Native (Android APK): the Capacitor SplashScreen plugin keeps its native
  * splash up until this component mounts and the animated web splash is
@@ -76,7 +76,6 @@ const SPLASH_CSS = `
  * seamless. On the web the plugin is simply unavailable and is skipped.
  */
 export function TVLoader() {
-  const pathname = usePathname()
   const [isLoading, setIsLoading] = useState(true)
 
   // Hide the NATIVE splash as soon as this component (and its animated web
@@ -104,10 +103,9 @@ export function TVLoader() {
   }, [])
 
   useEffect(() => {
-    setIsLoading(true)
     const timer = setTimeout(() => setIsLoading(false), SPLASH_MS)
     return () => clearTimeout(timer)
-  }, [pathname])
+  }, [])
 
   if (!isLoading) {
     return null

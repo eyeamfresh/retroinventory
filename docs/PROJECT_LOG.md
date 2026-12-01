@@ -491,3 +491,10 @@ pm run android:build BUILD SUCCESSFUL; APK installed on Motorola ZY326J2PQX; spl
 - **Files Changed:** `README.md`, `.github/workflows/android-build.yml` (new), `.opencode/MEMORY.md`, `docs/PROJECT_LOG.md`.
 - **Verification:** `npx prettier --check README.md .github/workflows/android-build.yml` passed; `git diff --check` passed.
 - **Known Issues:** Workflow publishes a debug APK, not a production-signed release. Signing can be added later with protected GitHub secrets.
+
+## 2026-11-30
+- **Goal:** Remove page transition animations while keeping the initial loading splash.
+- **Architectural Decisions & Why:** TVLoader previously keyed its timer to usePathname(), replaying the 3.2-second splash on every navigation. It now starts once on mount, so the initial-load splash still runs and route changes are instant. The login page's own entrance animation and ordinary hover micro-transitions are unchanged.
+- **Files Changed:** `src/components/tv-loader.tsx`, `.opencode/MEMORY.md`, `docs/PROJECT_LOG.md`.
+- **Verification:** `npm run build` passed with all 18 routes; focused ESLint clean; `npm run cf:deploy` deployed Worker version `eaa1ca5a-66e4-4e03-a21f-e8eda43dace8`; live `/`, `/login`, `/collection`, `/contact`, and `/signup` return 200; the deployed splash chunk contains no `usePathname` or pathname dependency.
+- **Known Issues:** The Android APK must be rebuilt to bundle this change; the existing installed APK still replays the splash on route changes.
