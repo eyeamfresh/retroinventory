@@ -1,10 +1,12 @@
 "use client"
 
 import * as React from "react"
-import { useSearchParams } from "next/navigation"
+import { useSearchParams, useRouter } from "next/navigation"
 import Link from "next/link"
+import { ArrowLeft } from "lucide-react"
 import { formatMoney } from "@/lib/format"
 import { Banner } from "@/components/banner"
+import { Button } from "@/components/ui/button"
 import { getCollectibleByIdClient } from "@/lib/collectibles-client"
 import { localUserId } from "@/components/sync/SyncButton"
 
@@ -29,6 +31,7 @@ export type CollectibleClientType = {
 }
 
 export default function ItemPageContent() {
+  const router = useRouter()
   const searchParams = useSearchParams()
   const id = searchParams.get("id")
   const [collectible, setCollectible] = React.useState<CollectibleClientType | null>(
@@ -38,12 +41,7 @@ export default function ItemPageContent() {
   const [mounted, setMounted] = React.useState(false)
   const userId = localUserId()
 
-  React.useEffect(() => {
-    setMounted(true)
-    loadItem()
-  }, [userId, id])
-
-  async function loadItem() {
+  const loadItem = React.useCallback(async () => {
     if (!id) {
       setNotFound(true)
       return
@@ -54,11 +52,37 @@ export default function ItemPageContent() {
       return
     }
     setCollectible(item)
+  }, [id, userId])
+
+  React.useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Client-mount guard avoids a hydration mismatch for localStorage data.
+    setMounted(true)
+    void loadItem()
+  }, [loadItem])
+
+  function handleBack() {
+    // Return to the page that opened this item (usually the gallery). When the
+    // item was opened directly, fall back to the gallery grid.
+    if (typeof window !== "undefined" && window.history.length > 1) {
+      router.back()
+    } else {
+      router.push("/collection/gallery")
+    }
   }
+
+  const backButton = (
+    <div className="mx-auto flex w-full max-w-6xl items-center px-4 pt-3 sm:px-6 lg:px-8">
+      <Button type="button" variant="outline" size="sm" onClick={handleBack}>
+        <ArrowLeft data-icon="inline-start" />
+        Back
+      </Button>
+    </div>
+  )
 
   if (!mounted) {
     return (
       <>
+        {backButton}
         <Banner title="Collectible" subtitle="Loading…" />
         <div className="flex flex-col items-center justify-center py-20 text-center">
           <p className="text-lg font-medium">Loading item…</p>
@@ -70,10 +94,11 @@ export default function ItemPageContent() {
   if (notFound || !collectible) {
     return (
       <>
+        {backButton}
         <Banner title="Not Found" subtitle="This collectible does not exist." />
         <div className="flex flex-col items-center justify-center py-20 text-center">
           <Link
-            href="/collection"
+            href="/collection/gallery"
             className="border-[3px] border-border bg-primary text-primary-foreground font-black uppercase tracking-[0.1em] shadow-[4px_4px_0_#ff00ff] hover:bg-secondary hover:text-secondary-foreground active:shadow-none active:translate-[2px_2px] transition-all px-8 py-3"
           >
             Back to Gallery
@@ -85,6 +110,7 @@ export default function ItemPageContent() {
 
   return (
     <>
+      {backButton}
       <Banner
         title={collectible.name}
         subtitle={`${collectible.category || "Uncategorized"} · Item #${collectible.id.slice(0, 8)}`}
@@ -236,7 +262,7 @@ export default function ItemPageContent() {
             </table>
             <div className="mt-6 flex gap-2">
               <Link
-                href="/collection"
+                href="/collection/gallery"
                 className="flex-1 border-[3px] border-border bg-primary text-primary-foreground font-black uppercase tracking-[0.1em] shadow-[4px_4px_0_#ff00ff] hover:bg-secondary hover:text-secondary-foreground active:shadow-none active:translate-[2px_2px] transition-all text-center px-6 py-3"
               >
                 Back to Gallery
