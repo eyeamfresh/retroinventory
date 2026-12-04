@@ -526,3 +526,10 @@ pm run android:build BUILD SUCCESSFUL; APK installed on Motorola ZY326J2PQX; spl
 - **Files Changed:** `docs/PROJECT_LOG.md`, `.opencode/MEMORY.md`; the APK was installed on the device and is not a repo artifact.
 - **Verification:** `adb devices` showed an authorized `R5CWC18HPCZ` (SM-S926U). Install returned Success; package firstInstallTime/lastUpdateTime both 2026-12-04 00:19:42. The app launched to Overview and rendered 126 existing items. On Collection, opening Edit on "'04 Toyota HiAce H200" showed the prefilled form; tapping the X returned to the collection with no Add popup. Reopening Edit and pressing hardware Back (once to dismiss the keyboard, once for the dialog) closed it with no Add popup. Pressing Back again navigated Collection to Overview instead of being swallowed by a stale overlay.
 - **Known Issues:** APK remains debug/unsigned; production distribution still requires signing.
+
+## 2026-12-04
+- **Goal:** Fix the Add collectible popup still appearing after closing an item edit in Firefox.
+- **Architectural Decisions & Why:** The code fix was already in `main`, but the live Cloudflare Worker was still on version `eaa1ca5a` (2026-12-01), so Firefox was loading the pre-fix bundle. Deployed the current source with `npm run cf:deploy`; no code changes were needed. Verified with real Firefox (Playwright Gecko) against the live domain in a clean profile.
+- **Files Changed:** `docs/PROJECT_LOG.md`, `.opencode/MEMORY.md`; live Worker version `b64fbe2d-6656-4d15-a8d3-e791f92875ab`.
+- **Verification:** `npm run cf:deploy` passed the full Next/OpenNext build and uploaded 10 new or modified assets. Live `/collection` now references the new chunks. Firefox test: seeded a guest item, opened Edit (title "Edit collectible"), clicked X, then saw 0 open dialogs and no "Add collectible"; reopened Edit and pressed Escape, again 0 open dialogs; no console or page errors. A Chromium test on the live domain showed the same result.
+- **Known Issues:** Browsers that cached the pre-deploy HTML may need one hard refresh (Ctrl+Shift+R). APK remains debug/unsigned.
