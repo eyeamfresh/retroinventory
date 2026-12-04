@@ -6,7 +6,6 @@ import { Camera, ImagePlus, Loader2, X } from "lucide-react"
 import {
   insertCollectibleClient,
   updateCollectibleClient,
-  type StoredCollectible,
 } from "@/lib/collectibles-client"
 import type { Collectible } from "@/lib/types"
 import { Button } from "@/components/ui/button"
@@ -121,8 +120,21 @@ export function CollectibleFormDialog({
   /** User id for client-side storage (offline/APK mode). */
   userId?: string
 }) {
-  const isEdit = collectible !== undefined && collectible !== null && !prefilled
-  const source = prefilled ?? collectible
+  const liveIsEdit =
+    collectible !== undefined && collectible !== null && !prefilled
+  const liveSource = prefilled ?? collectible
+
+  // Keep the mode and values stable while the dialog animates closed. The
+  // parent clears its edit target as soon as `onOpenChange(false)` fires, so
+  // reading the live props mid-close would swap "Edit collectible" for
+  // "Add collectible". That remounts the popup during its exit animation and
+  // can leave an uncloseable add form on screen (notably in the Android app).
+  const [session, setSession] = React.useState(() => ({
+    isEdit: liveIsEdit,
+    source: liveSource,
+  }))
+  const isEdit = open ? liveIsEdit : session.isEdit
+  const source = open ? liveSource : session.source
   const [image, setImage] = React.useState<string | null>(source?.image ?? null)
   const [fileError, setFileError] = React.useState<string | null>(null)
   const [webUrl, setWebUrl] = React.useState("")
@@ -137,15 +149,15 @@ export function CollectibleFormDialog({
   /* eslint-disable react-hooks/set-state-in-effect -- Reset transient dialog state at the start/end of a dialog session. */
   React.useEffect(() => {
     if (open) {
-      setImage(source?.image ?? null)
+      setSession({ isEdit: liveIsEdit, source: liveSource })
+      setImage(liveSource?.image ?? null)
       setFileError(null)
       setWebUrl("")
       setWebError(null)
       setSaveError(null)
       setRenderKey((k) => k + 1)
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, source, userId])
+  }, [open, liveIsEdit, liveSource, userId])
   /* eslint-enable react-hooks/set-state-in-effect */
 
   async function handleFile(event: React.ChangeEvent<HTMLInputElement>) {

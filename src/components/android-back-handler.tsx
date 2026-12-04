@@ -20,6 +20,31 @@ const OVERLAY_SELECTOR = [
   '[data-slot="drawer-content"]',
 ].join(",")
 
+/**
+ * Base UI keeps closed popups mounted (with `hidden`/`data-closed`), so a plain
+ * `querySelector` can match an invisible overlay. That would swallow every back
+ * press after a dialog had been opened once, trapping the user on the page.
+ */
+function findOpenOverlay(): HTMLElement | null {
+  const overlays = document.querySelectorAll<HTMLElement>(OVERLAY_SELECTOR)
+
+  for (let index = overlays.length - 1; index >= 0; index -= 1) {
+    const overlay = overlays[index]
+
+    if (overlay.hasAttribute("hidden") || overlay.hasAttribute("data-closed")) {
+      continue
+    }
+
+    if (overlay.getClientRects().length === 0) {
+      continue
+    }
+
+    return overlay
+  }
+
+  return null
+}
+
 export function AndroidBackHandler() {
   React.useEffect(() => {
     let disposed = false
@@ -33,7 +58,7 @@ export function AndroidBackHandler() {
       if (disposed) return
 
       const handle = await App.addListener("backButton", ({ canGoBack }) => {
-        const overlay = document.querySelector(OVERLAY_SELECTOR)
+        const overlay = findOpenOverlay()
 
         if (overlay) {
           document.dispatchEvent(
