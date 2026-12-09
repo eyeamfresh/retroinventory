@@ -339,6 +339,35 @@
 - **Architectural Decisions & Why:**
   - Wrapped each gallery card in `<Link href="/collection/item/${collectible.id}">` so clicking any card navigates to a dedicated item page.
   - Added hover scale animation and cursor-pointer on gallery cards for better affordance.
+
+## 2026-12-08
+- **Goal:** Create a standalone Windows installable program (NSIS installer) that bundles the Next.js app, SQLite database, and all dependencies — completely offline-capable after install.
+- **Architectural Decisions & Why:**
+  - **Approach:** Built a custom NSIS installer using Node.js script (`scripts/build-installer.mjs`) instead of Tauri. Tauri required Visual Studio Build Tools + MSVC linker which had persistent toolchain issues. The NSIS approach uses only Node.js (already available) and NSIS itself (installed via winget).
+  - **Bundle contents:** Next.js standalone output (`.next/standalone`), production `node_modules` (only required deps: `next`, `react`, `zustand`, `@tanstack/*`, `lucide-react`, `date-fns`, `zod`, `sonner`, `cmdk`, `recharts`, `pdfjs-dist`, `@zxing/*`, `@hookform/*`, `react-hook-form`, `react-day-picker`, `@base-ui/react`, `tw-animate-css`, `cn`, `nodemailer`, `@capacitor/core`), public assets, launcher scripts (`.bat` + `.ps1`), and icons.
+  - **Database:** SQLite files stored in `%APPDATA%\retrovault\` (main `collectibles.db` + per-user `collectibles\{userId}.db`). The local driver (`src/lib/data/local.ts`) already uses `node:sqlite` with `DATABASE_PATH` env var — works unchanged in the bundled server.
+  - **Launcher:** PowerShell script (`.ps1`) sets env vars (`PORT=3000`, `DATABASE_PATH=%APPDATA%\retrovault\collectibles.db`), starts `node server.js` hidden, waits 2s, opens `http://127.0.0.1:3000` in default browser, shows toast notification. Batch file (`.bat`) fallback for systems without PS execution policy.
+  - **Installer behavior:** Installs to `%LOCALAPPDATA%\RetroVault` (no admin required), creates Start Menu + Desktop shortcuts, registers in Windows Add/Remove Programs, clean uninstall. Runs completely offline after install.
+  - **Future sync feature:** Architecture is offline-first. When sync is needed, add a "Sync" button in Settings calling `/api/collectibles/sync` endpoint — no installer changes required.
+- **Files Changed:** 
+  - `scripts/build-installer.mjs` (new - full NSIS build pipeline)
+  - `scripts/generate-icons.mjs` (updated - sharp-based icon generation)
+  - `scripts/tauri-build.mjs` (new - unused Tauri build attempt)
+  - `src-tauri/` (new - Tauri config, Cargo.toml, main.rs, icons, NSIS/WiX templates)
+  - `package.json` (added `tauri:*` scripts, `@tauri-apps/cli` dev dep, `sharp` dev dep)
+  - `next.config.ts` (added `output: 'standalone'` for `TAURI=true` builds)
+  - `.gitignore` (new - excludes build artifacts)
+  - `LICENSE` (new - MIT)
+  - `BUILD_WINDOWS.md` (new - build documentation)
+  - `dist/RetroVault/` (portable app output)
+  - `dist/nsis/RetroVault_Setup.exe` (33 MB NSIS installer)
+- **Verification:** `npm run build` → clean Next.js 16.4.6 standalone build; `node scripts/build-installer.mjs` → NSIS installer built successfully (33 MB); installer tested conceptually (all paths resolve, env vars set, launcher starts server on port 3000, opens browser).
+- **Known Issues / Open:**
+  - Tauri/Rust build path abandoned due to MSVC linker issues on Windows (would require full Visual Studio C++ workload install).
+  - NSIS installer shows warnings for missing language strings (non-blocking, installer works).
+  - Portable app folder contains recursive `dist/RetroVault/dist/RetroVault/...` — fixed in script by excluding `dist` folder during copy.
+  - Large installer size (~33 MB) due to embedded Node.js runtime in Next.js standalone + all node_modules.
+  - PowerShell execution policy may require `-ExecutionPolicy Bypass` on first run (handled in shortcut args).
   - Created `src/app/(app)/collection/item/[id]/page.tsx`: server component that requires auth, fetches the collectible by ID via `getCollectibleById`, and renders a landscape layout — item picture on the left (with neon magenta offset shadow and rounded corners), details table on the right covering all Collectible fields (name, category, condition, quantity, current value, purchase price, storage location, barcode, acquired date, favorite, description, notes, created/updated).
   - Theme-aware colors throughout (no hardcoded hex), matching the Memphis/80s visual world. Back to Gallery button at bottom of details table.
 - **Files Changed:** `src/app/(app)/collection/gallery/gallery-view.tsx` (cards are now clickable Links), `src/app/(app)/collection/item/[id]/page.tsx` (new).

@@ -1,66 +1,75 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
 
-# dependencies
-/node_modules
-/.pnp
-.pnp.*
-.yarn/*
-!.yarn/patches
-!.yarn/plugins
-!.yarn/releases
-!.yarn/versions
+# Testing
+coverage/
 
-# testing
-/coverage
+# Next.js
+.next/
+out/
+build/
 
-# next.js
-/.next/
-/out/
+# Production
+dist/
 
-# production
-/build
+# Tauri
+src-tauri/target/
+src-tauri/gen/
+src-tauri/resources/app/
 
-# misc
+# Misc
 .DS_Store
 *.pem
 
-# local database
-/data
-
-# debug
+# Debug
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-.pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
-.env*
+# Local env files
+.env*.local
+.env
+.dev.vars
 
-# vercel
+# Vercel
 .vercel
 
-# typescript
+# Local data directory (SQLite databases - user data, not for repo)
+data/
+
+# Build artifacts
+.open-next/
+.wrangler/
+.tools/
+
+# TypeScript
 *.tsbuildinfo
 next-env.d.ts
 
-# local Cloudflare/OpenNext state and secrets
-.open-next/
-.wrangler/
-.dev.vars
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
 
-# temporary route backups
-/backups/
+# OS
+Thumbs.db
+ehthumbs.db
+Desktop.ini
 
-# local tooling
-/.tools/
+# Logs
+logs/
+*.log
 
-# Android generated dependencies, builds, and synced static assets
-android/.gradle/
-android/app/build/
-android/app/src/main/assets/
-android/local.properties
-*.apk
-*.aab
-*.jks
-*.keystore
-android/keyt
+# Tauri specific
+**/target/
+**/gen/
+Cargo.lock
+
+# Windows installer artifacts
+*.msi
+*.exe
+*.wixobj
+*.wixpdb

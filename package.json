@@ -16,7 +16,13 @@
     "lint": "eslint",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "android:build": "node scripts/build-android.mjs"
+    "android:build": "node scripts/build-android.mjs",
+    "tauri:dev": "tauri dev",
+    "tauri:build": "node scripts/tauri-build.mjs",
+    "tauri:build:msi": "npm run tauri:build && cd src-tauri && cargo tauri build --target x86_64-pc-windows-msvc --bundles msi",
+    "tauri:build:nsis": "npm run tauri:build && cd src-tauri && cargo tauri build --target x86_64-pc-windows-msvc --bundles nsis",
+    "tauri:icon": "node scripts/generate-icons.mjs",
+    "tauri:setup": "npm run tauri:icon && cd src-tauri && cargo fetch"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -56,6 +62,7 @@
     "@capacitor/core": "^8.6.3",
     "@opennextjs/cloudflare": "^1.20.18",
     "@tailwindcss/turbopack": "4.3.3",
+    "@tauri-apps/cli": "^2.13.0",
     "@types/node": "^26.6.6",
     "@types/nodemailer": "^8.0.2",
     "@types/react": "^19",
@@ -65,6 +72,7 @@
     "eslint-plugin-jsx-a11y": "^6.10.2",
     "prettier": "^3.10.1",
     "prettier-plugin-tailwindcss": "^0.8.1",
+    "sharp": "^0.35.6",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
     "wrangler": "^4.166.0"

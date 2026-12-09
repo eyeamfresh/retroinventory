@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util">
+
+  <Package
+    Name="RetroVault"
+    Manufacturer="RetroVault Team"
+    Version="!(bind.package.version)"
+    UpgradeCode="a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+    InstallerVersion="500"
+    Compressed="yes"
+    InstallScope="perUser"
+    Platform="x64"
+    Description="RetroVault - Collectibles Management Application"
+    Comments="RetroVault is a collectibles management application for organizing and tracking your collection."
+    Keywords="collectibles,inventory,management,catalog"
+    Languages="en-US"
+    SummaryCodepage="1252"
+  />
+
+  <MajorUpgrade
+    Schedule="afterInstallInitialize"
+    DowngradeErrorMessage="A newer version of RetroVault is already installed."
+  />
+
+  <MediaTemplate EmbedCab="yes" />
+
+  <Feature Id="RetroVaultFeature" Title="RetroVault" Level="1">
+    <ComponentRef Id="RetroVaultExecutable" />
+    <ComponentRef Id="RetroVaultResources" />
+    <ComponentRef Id="RetroVaultShortcuts" />
+  </Feature>
+
+  <ComponentGroup Id="RetroVaultComponents">
+    <ComponentRef Id="RetroVaultExecutable" />
+    <ComponentRef Id="RetroVaultResources" />
+    <ComponentRef Id="RetroVaultShortcuts" />
+  </ComponentGroup>
+
+  <Fragment>
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramFilesFolder">
+        <Directory Id="INSTALLFOLDER" Name="RetroVault" />
+      </Directory>
+      <Directory Id="ProgramMenuFolder">
+        <Directory Id="ApplicationProgramsFolder" Name="RetroVault" />
+      </Directory>
+      <Directory Id="DesktopFolder" Name="Desktop" />
+    </Directory>
+  </Fragment>
+
+  <Fragment>
+    <Component Id="RetroVaultExecutable" Directory="INSTALLFOLDER" Guid="{B1C2D3E4-F5A6-7890-ABCD-EF1234567890}">
+      <File Id="RetroVaultExe" Source="$(var.RetroVault_EXE)" KeyPath="yes" Name="retrovault.exe" />
+    </Component>
+
+    <Component Id="RetroVaultResources" Directory="INSTALLFOLDER" Guid="{C2D3E4F5-A6B7-8901-BCDE-F12345678901}">
+      <CreateFolder />
+      <File Id="RetroVaultResourcesDir" Source="$(var.RetroVault_RESOURCES)" KeyPath="yes" Name="resources" />
+    </Component>
+
+    <Component Id="RetroVaultShortcuts" Directory="ApplicationProgramsFolder" Guid="{D3E4F5A6-B7C8-9012-CDEF-123456789012}">
+      <Shortcut
+        Id="RetroVaultStartMenuShortcut"
+        Name="RetroVault"
+        Description="RetroVault - Collectibles Management"
+        Target="[INSTALLFOLDER]retrovault.exe"
+        WorkingDirectory="INSTALLFOLDER"
+        Icon="RetroVaultIcon.ico"
+        IconIndex="0"
+        Show="normal"
+      />
+      <Shortcut
+        Id="RetroVaultDesktopShortcut"
+        Directory="DesktopFolder"
+        Name="RetroVault"
+        Description="RetroVault - Collectibles Management"
+        Target="[INSTALLFOLDER]retrovault.exe"
+        WorkingDirectory="INSTALLFOLDER"
+        Icon="RetroVaultIcon.ico"
+        IconIndex="0"
+        Show="normal"
+      />
+      <RemoveFolder Id="RemoveApplicationProgramsFolder" On="uninstall" />
+      <RegistryValue Root="HKCU" Key="Software\RetroVault" Name="Installed" Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+  </Fragment>
+
+  <Fragment>
+    <Icon Id="RetroVaultIcon.ico" SourceFile="$(var.RetroVault_ICON)" />
+    <Property Id="ARPPRODUCTICON" Value="RetroVaultIcon.ico" />
+    <Property Id="ARPHELPTELEPHONE" Value="https://github.com/retrovault/retrovault/issues" />
+    <Property Id="ARPHELPLINK" Value="https://github.com/retrovault/retrovault" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/retrovault/retrovault" />
+    <Property Id="ARPNOREPAIR" Value="yes" />
+    <Property Id="ARPNOmodify" Value="yes" />
+  </Fragment>
+
+</Wix>

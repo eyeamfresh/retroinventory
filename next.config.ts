@@ -5,6 +5,8 @@ import type { NextConfig } from "next";
 // `Secure` in production and would otherwise be dropped by the browser.
 const CANONICAL_ORIGIN = "https://fresh.collections.eyeamfresh.blog";
 
+const isTauri = process.env.TAURI === "true";
+
 const nextConfig: NextConfig = {
   // Cache Components are disabled: the OpenNext/Cloudflare adapter does not
   // fully support them yet (every route is server-rendered on demand, so
@@ -21,6 +23,8 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: true,
   },
+  // For Tauri standalone build - creates a self-contained Node.js server
+  output: isTauri ? "standalone" : undefined,
   async redirects() {
     return [
       {
